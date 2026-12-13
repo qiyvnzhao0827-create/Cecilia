@@ -4004,38 +4004,86 @@ function runCounter(el){
 })();
 </script>
 
-<!-- ============ MOBILE FIX: 图片加载与骨架占位 ============ -->
+<!-- ============ 图片按需加载 + 骨架占位（防请求拥堵） ============ -->
 <script>
 (function(){
-  // 作品分类区的裸 <img> 立即加载，避免手机上因 lazy 导致卡片空白塌陷
-  var workImgs = document.querySelectorAll('.gpanel img, .gsub img');
+  // 策略：作品分类区的图片默认不挂 src（存到 data-src），只有所在分组被激活时才挂载。
+  // 这样首屏只请求当前可见分组的图片，杜绝几百张图同时抢带宽导致的加载缓慢。
+  // 骨架在图片真正 load/error 后才收起；网络慢时骨架持续显示，不再是白块。
   function markLoaded(img){
     var box = img.closest('.gwork');
     if(box) box.classList.add('loaded');
   }
-  workImgs.forEach(function(img){
-    // 去掉懒加载：作品区图片数量可控，且骨架已就位
-    if(img.getAttribute('loading') === 'lazy'){
-      img.setAttribute('loading','eager');
-      img.loading = 'eager';
+  function bindLoad(img){
+    if(img.dataset.bound) return;
+    img.dataset.bound = '1';
+    img.addEventListener('load', function(){ markLoaded(img); }, {once:true});
+    img.addEventListener('error', function(){ markLoaded(img); }, {once:true});
+  }
+  function mount(img){
+    if(!img) return;
+    if(img.dataset.src && !img.getAttribute('src')){
+      img.src = img.dataset.src;
     }
+    bindLoad(img);
+    if(img.complete && img.naturalWidth>0){ markLoaded(img); }
+  }
+
+  var allImgs = [].slice.call(document.querySelectorAll('.gpanel img, .gsub img'));
+  // 先全部摘掉 src 暂存，并绑定 load 事件
+  allImgs.forEach(function(img){
+    var real = img.getAttribute('src');
+    if(real){ img.dataset.src = real; img.removeAttribute('src'); }
     img.decoding = 'async';
-    if(img.complete){
-      if(img.naturalWidth > 0) markLoaded(img);
-      else img.addEventListener('error', function(){ markLoaded(img); });
-    } else {
-      img.addEventListener('load', function(){ markLoaded(img); });
-      img.addEventListener('error', function(){ markLoaded(img); });
-    }
-    // 保底：即使事件错过，2.5s 后统一收起骨架
-    setTimeout(function(){ markLoaded(img); }, 2500);
+    bindLoad(img);
+  });
+
+  // 只激活当前可见分组的图片
+  function mountVisible(){
+    document.querySelectorAll('.gpanel.active img, .gsub.active img').forEach(mount);
+  }
+  // 页面加载完成后再挂载首屏可见分组（避免解析阶段并发）
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', function(){ setTimeout(mountVisible, 0); });
+  } else {
+    setTimeout(mountVisible, 0);
+  }
+
+  // 滚动到作品区时才挂载（进一步延后，首屏优先渲染文字与照片）
+  var gcats = document.querySelector('.gcats');
+  if(gcats && 'IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      if(entries.some(function(e){ return e.isIntersecting; })){
+        mountVisible(); io.disconnect();
+      }
+    }, {rootMargin:'300px'});
+    io.observe(gcats);
+  }
+
+  // 分类/子分类切换后：挂载新激活分组，并卸载非激活分组（释放带宽）
+  document.querySelectorAll('.gtab, .gsubtab').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      setTimeout(function(){
+        document.querySelectorAll('.gpanel img, .gsub img').forEach(function(img){
+          var panel = img.closest('.gpanel');
+          var sub = img.closest('.gsub');
+          var active = panel && panel.classList.contains('active') &&
+                       (!sub || sub.classList.contains('active'));
+          if(active){ mount(img); }
+          else if(img.getAttribute('src')){
+            // 非激活分组停止请求：摘掉 src（保留 data-src 以备再次切换）
+            img.removeAttribute('src');
+          }
+        });
+      }, 0);
+    });
   });
 
   // 首屏个人照：加载后开启淡入（原 .portrait.on 逻辑兜底）
   document.querySelectorAll('.portrait').forEach(function(p){
     var im = p.querySelector('img.p-main');
     if(im && im.complete && im.naturalWidth>0) p.classList.add('on');
-    else if(im) im.addEventListener('load', function(){ p.classList.add('on'); });
+    else if(im) im.addEventListener('load', function(){ p.classList.add('on'); }, {once:true});
   });
 })();
 </script>
