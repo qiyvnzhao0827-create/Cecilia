@@ -1421,8 +1421,8 @@ footer .fin a:hover{color:var(--accent-d)}
         </div>
         <figure class="portrait hero-photo intro-fade" id="heroPhoto" role="button" tabindex="0" aria-label="点击切换个人照">
           <div class="ph"><span>个人照<br>PORTRAIT</span></div>
-          <img src="assets/portrait.jpg" alt="何湘怡 个人照" class="p-main">
-          <img src="assets/portrait_alt.jpg" alt="何湘怡 备用个人照" class="p-alt">
+          <img src="assets/portrait.jpg" alt="何湘怡 个人照" class="p-main" fetchpriority="high" decoding="async">
+          <img data-src="assets/portrait_alt.jpg" alt="何湘怡 备用个人照" class="p-alt">
           <figcaption><span>何湘怡 / CECILIA</span><span>2007.08 · SHENZHEN</span></figcaption>
         </figure>
       </div>
@@ -2493,9 +2493,20 @@ revealInit();
 (function(){
   var photo = document.getElementById('heroPhoto');
   if(!photo) return;
-  photo.addEventListener('click', function(){ photo.classList.toggle('show-alt'); });
+  // 备用照延迟加载：首次切换前把 data-src 挂到 src，避免首屏与主图抢带宽
+  var alt = photo.querySelector('img.p-alt');
+  function ensureAlt(){
+    if(alt && alt.dataset.src && !alt.getAttribute('src')){
+      alt.src = alt.dataset.src;
+    }
+  }
+  function toggle(){
+    ensureAlt();
+    photo.classList.toggle('show-alt');
+  }
+  photo.addEventListener('click', toggle);
   photo.addEventListener('keydown', function(e){
-    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); photo.classList.toggle('show-alt'); }
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggle(); }
   });
 })();
 
@@ -3187,33 +3198,13 @@ function runCounter(el){
         {t:'03',s:'',img:'assets/ip_gao_videos/v48.jpg',vs:'assets/ip_gao_videos/v48.mp4'},
         {t:'04',s:'',img:'assets/ip_gao_videos/v49.jpg',vs:'assets/ip_gao_videos/v49.mp4'},
         {t:'05',s:'',img:'assets/ip_gao_videos/v16.jpg',vs:'assets/ip_gao_videos/v16.mp4'},
-        {t:'06',s:'',img:'assets/ip_gao_videos/v17.jpg',vs:'assets/ip_gao_videos/v17.mp4'},
-        {t:'07',s:'',img:'assets/ip_gao_videos/v18.jpg',vs:'assets/ip_gao_videos/v18.mp4'},
-        {t:'08',s:'',img:'assets/ip_gao_videos/v19.jpg',vs:'assets/ip_gao_videos/v19.mp4'},
-        {t:'09',s:'',img:'assets/ip_gao_videos/v20.jpg',vs:'assets/ip_gao_videos/v20.mp4'},
-        {t:'10',s:'',img:'assets/ip_gao_videos/v21.jpg',vs:'assets/ip_gao_videos/v21.mp4'},
-        {t:'11',s:'',img:'assets/ip_gao_videos/v22.jpg',vs:'assets/ip_gao_videos/v22.mp4'},
-        {t:'12',s:'',img:'assets/ip_gao_videos/v23.jpg',vs:'assets/ip_gao_videos/v23.mp4'},
-        {t:'13',s:'',img:'assets/ip_gao_videos/v24.jpg',vs:'assets/ip_gao_videos/v24.mp4'},
-        {t:'14',s:'',img:'assets/ip_gao_videos/v25.jpg',vs:'assets/ip_gao_videos/v25.mp4'},
-        {t:'15',s:'',img:'assets/ip_gao_videos/v26.jpg',vs:'assets/ip_gao_videos/v26.mp4'},
-        {t:'16',s:'',img:'assets/ip_gao_videos/v27.jpg',vs:'assets/ip_gao_videos/v27.mp4'},
-        {t:'17',s:'',img:'assets/ip_gao_videos/v28.jpg',vs:'assets/ip_gao_videos/v28.mp4'},
-        {t:'18',s:'',img:'assets/ip_gao_videos/v29.jpg',vs:'assets/ip_gao_videos/v29.mp4'},
-        {t:'19',s:'',img:'assets/ip_gao_videos/v30.jpg',vs:'assets/ip_gao_videos/v30.mp4'},
-        {t:'20',s:'',img:'assets/ip_gao_videos/v31.jpg',vs:'assets/ip_gao_videos/v31.mp4'},
-        {t:'21',s:'',img:'assets/ip_gao_videos/v32.jpg',vs:'assets/ip_gao_videos/v32.mp4'},
-        {t:'22',s:'',img:'assets/ip_gao_videos/v33.jpg',vs:'assets/ip_gao_videos/v33.mp4'},
-        {t:'23',s:'',img:'assets/ip_gao_videos/v34.jpg',vs:'assets/ip_gao_videos/v34.mp4'},
-        {t:'24',s:'',img:'assets/ip_gao_videos/v35.jpg',vs:'assets/ip_gao_videos/v35.mp4'},
-        {t:'25',s:'',img:'assets/ip_gao_videos/v36.jpg',vs:'assets/ip_gao_videos/v36.mp4'},
-        {t:'26',s:'',img:'assets/ip_gao_videos/v37.jpg',vs:'assets/ip_gao_videos/v37.mp4'},
-        {t:'27',s:'',img:'assets/ip_gao_videos/v38.jpg',vs:'assets/ip_gao_videos/v38.mp4'},
-        {t:'28',s:'',img:'assets/ip_gao_videos/v39.jpg',vs:'assets/ip_gao_videos/v39.mp4'},
-        {t:'29',s:'',img:'assets/ip_gao_videos/v40.jpg',vs:'assets/ip_gao_videos/v40.mp4'},
-        {t:'30',s:'',img:'assets/ip_gao_videos/v41.jpg',vs:'assets/ip_gao_videos/v41.mp4'},
-        {t:'31',s:'',img:'assets/ip_gao_videos/v42.jpg',vs:'assets/ip_gao_videos/v42.mp4'},
-        {t:'32',s:'',img:'assets/ip_gao_videos/v43.jpg',vs:'assets/ip_gao_videos/v43.mp4'}
+        {t:'06',s:'',img:'assets/ip_gao_videos/v22.jpg',vs:'assets/ip_gao_videos/v22.mp4'},
+        {t:'07',s:'',img:'assets/ip_gao_videos/v26.jpg',vs:'assets/ip_gao_videos/v26.mp4'},
+        {t:'08',s:'',img:'assets/ip_gao_videos/v30.jpg',vs:'assets/ip_gao_videos/v30.mp4'},
+        {t:'09',s:'',img:'assets/ip_gao_videos/v34.jpg',vs:'assets/ip_gao_videos/v34.mp4'},
+        {t:'10',s:'',img:'assets/ip_gao_videos/v35.jpg',vs:'assets/ip_gao_videos/v35.mp4'},
+        {t:'11',s:'',img:'assets/ip_gao_videos/v37.jpg',vs:'assets/ip_gao_videos/v37.mp4'},
+        {t:'12',s:'',img:'assets/ip_gao_videos/v42.jpg',vs:'assets/ip_gao_videos/v42.mp4'}
       ],
       link:null
     },
@@ -3223,56 +3214,16 @@ function runCounter(el){
       items:[
         {t:'01',s:'',img:'assets/ip_founder_videos/v01.jpg',vs:'assets/ip_founder_videos/v01.mp4'},
         {t:'02',s:'',img:'assets/ip_founder_videos/v02.jpg',vs:'assets/ip_founder_videos/v02.mp4'},
-        {t:'03',s:'',img:'assets/ip_founder_videos/v03.jpg',vs:'assets/ip_founder_videos/v03.mp4'},
-        {t:'04',s:'',img:'assets/ip_founder_videos/v04.jpg',vs:'assets/ip_founder_videos/v04.mp4'},
-        {t:'05',s:'',img:'assets/ip_founder_videos/v05.jpg',vs:'assets/ip_founder_videos/v05.mp4'},
-        {t:'06',s:'',img:'assets/ip_founder_videos/v06.jpg',vs:'assets/ip_founder_videos/v06.mp4'},
-        {t:'07',s:'',img:'assets/ip_founder_videos/v07.jpg',vs:'assets/ip_founder_videos/v07.mp4'},
-        {t:'08',s:'',img:'assets/ip_founder_videos/v08.jpg',vs:'assets/ip_founder_videos/v08.mp4'},
-        {t:'09',s:'',img:'assets/ip_founder_videos/v09.jpg',vs:'assets/ip_founder_videos/v09.mp4'},
-        {t:'10',s:'',img:'assets/ip_founder_videos/v10.jpg',vs:'assets/ip_founder_videos/v10.mp4'},
-        {t:'11',s:'',img:'assets/ip_founder_videos/v11.jpg',vs:'assets/ip_founder_videos/v11.mp4'},
-        {t:'12',s:'',img:'assets/ip_founder_videos/v12.jpg',vs:'assets/ip_founder_videos/v12.mp4'},
-        {t:'13',s:'',img:'assets/ip_founder_videos/v13.jpg',vs:'assets/ip_founder_videos/v13.mp4'},
-        {t:'14',s:'',img:'assets/ip_founder_videos/v14.jpg',vs:'assets/ip_founder_videos/v14.mp4'},
-        {t:'15',s:'',img:'assets/ip_founder_videos/v15.jpg',vs:'assets/ip_founder_videos/v15.mp4'},
-        {t:'16',s:'',img:'assets/ip_founder_videos/v16.jpg',vs:'assets/ip_founder_videos/v16.mp4'},
-        {t:'17',s:'',img:'assets/ip_founder_videos/v17.jpg',vs:'assets/ip_founder_videos/v17.mp4'},
-        {t:'18',s:'',img:'assets/ip_founder_videos/v18.jpg',vs:'assets/ip_founder_videos/v18.mp4'},
-        {t:'19',s:'',img:'assets/ip_founder_videos/v19.jpg',vs:'assets/ip_founder_videos/v19.mp4'},
-        {t:'20',s:'',img:'assets/ip_founder_videos/v20.jpg',vs:'assets/ip_founder_videos/v20.mp4'},
-        {t:'21',s:'',img:'assets/ip_founder_videos/v21.jpg',vs:'assets/ip_founder_videos/v21.mp4'},
-        {t:'22',s:'',img:'assets/ip_founder_videos/v22.jpg',vs:'assets/ip_founder_videos/v22.mp4'},
-        {t:'23',s:'',img:'assets/ip_founder_videos/v23.jpg',vs:'assets/ip_founder_videos/v23.mp4'},
-        {t:'24',s:'',img:'assets/ip_founder_videos/v24.jpg',vs:'assets/ip_founder_videos/v24.mp4'},
-        {t:'25',s:'',img:'assets/ip_founder_videos/v25.jpg',vs:'assets/ip_founder_videos/v25.mp4'},
-        {t:'26',s:'',img:'assets/ip_founder_videos/v26.jpg',vs:'assets/ip_founder_videos/v26.mp4'},
-        {t:'27',s:'',img:'assets/ip_founder_videos/v27.jpg',vs:'assets/ip_founder_videos/v27.mp4'},
-        {t:'28',s:'',img:'assets/ip_founder_videos/v28.jpg',vs:'assets/ip_founder_videos/v28.mp4'},
-        {t:'29',s:'',img:'assets/ip_founder_videos/v29.jpg',vs:'assets/ip_founder_videos/v29.mp4'},
-        {t:'30',s:'',img:'assets/ip_founder_videos/v30.jpg',vs:'assets/ip_founder_videos/v30.mp4'},
-        {t:'31',s:'',img:'assets/ip_founder_videos/v31.jpg',vs:'assets/ip_founder_videos/v31.mp4'},
-        {t:'32',s:'',img:'assets/ip_founder_videos/v32.jpg',vs:'assets/ip_founder_videos/v32.mp4'},
-        {t:'33',s:'',img:'assets/ip_founder_videos/v33.jpg',vs:'assets/ip_founder_videos/v33.mp4'},
-        {t:'34',s:'',img:'assets/ip_founder_videos/v34.jpg',vs:'assets/ip_founder_videos/v34.mp4'},
-        {t:'35',s:'',img:'assets/ip_founder_videos/v35.jpg',vs:'assets/ip_founder_videos/v35.mp4'},
-        {t:'36',s:'',img:'assets/ip_founder_videos/v36.jpg',vs:'assets/ip_founder_videos/v36.mp4'},
-        {t:'37',s:'',img:'assets/ip_founder_videos/v37.jpg',vs:'assets/ip_founder_videos/v37.mp4'},
-        {t:'38',s:'',img:'assets/ip_founder_videos/v38.jpg',vs:'assets/ip_founder_videos/v38.mp4'},
-        {t:'39',s:'',img:'assets/ip_founder_videos/v39.jpg',vs:'assets/ip_founder_videos/v39.mp4'},
-        {t:'40',s:'',img:'assets/ip_founder_videos/v40.jpg',vs:'assets/ip_founder_videos/v40.mp4'},
-        {t:'41',s:'',img:'assets/ip_founder_videos/v41.jpg',vs:'assets/ip_founder_videos/v41.mp4'},
-        {t:'42',s:'',img:'assets/ip_founder_videos/v42.jpg',vs:'assets/ip_founder_videos/v42.mp4'},
-        {t:'43',s:'',img:'assets/ip_founder_videos/v43.jpg',vs:'assets/ip_founder_videos/v43.mp4'},
-        {t:'44',s:'',img:'assets/ip_founder_videos/v44.jpg',vs:'assets/ip_founder_videos/v44.mp4'},
-        {t:'45',s:'',img:'assets/ip_founder_videos/v45.jpg',vs:'assets/ip_founder_videos/v45.mp4'},
-        {t:'46',s:'',img:'assets/ip_founder_videos/v46.jpg',vs:'assets/ip_founder_videos/v46.mp4'},
-        {t:'47',s:'',img:'assets/ip_founder_videos/v47.jpg',vs:'assets/ip_founder_videos/v47.mp4'},
-        {t:'48',s:'',img:'assets/ip_founder_videos/v48.jpg',vs:'assets/ip_founder_videos/v48.mp4'},
-        {t:'49',s:'',img:'assets/ip_founder_videos/v49.jpg',vs:'assets/ip_founder_videos/v49.mp4'},
-        {t:'50',s:'',img:'assets/ip_founder_videos/v51.jpg',vs:'assets/ip_founder_videos/v51.mp4'},
-        {t:'51',s:'',img:'assets/ip_founder_videos/v52.jpg',vs:'assets/ip_founder_videos/v52.mp4'},
-        {t:'52',s:'',img:'assets/ip_founder_videos/v53.jpg',vs:'assets/ip_founder_videos/v53.mp4'}
+        {t:'03',s:'',img:'assets/ip_founder_videos/v04.jpg',vs:'assets/ip_founder_videos/v04.mp4'},
+        {t:'04',s:'',img:'assets/ip_founder_videos/v05.jpg',vs:'assets/ip_founder_videos/v05.mp4'},
+        {t:'05',s:'',img:'assets/ip_founder_videos/v09.jpg',vs:'assets/ip_founder_videos/v09.mp4'},
+        {t:'06',s:'',img:'assets/ip_founder_videos/v11.jpg',vs:'assets/ip_founder_videos/v11.mp4'},
+        {t:'07',s:'',img:'assets/ip_founder_videos/v13.jpg',vs:'assets/ip_founder_videos/v13.mp4'},
+        {t:'08',s:'',img:'assets/ip_founder_videos/v16.jpg',vs:'assets/ip_founder_videos/v16.mp4'},
+        {t:'09',s:'',img:'assets/ip_founder_videos/v17.jpg',vs:'assets/ip_founder_videos/v17.mp4'},
+        {t:'10',s:'',img:'assets/ip_founder_videos/v27.jpg',vs:'assets/ip_founder_videos/v27.mp4'},
+        {t:'11',s:'',img:'assets/ip_founder_videos/v34.jpg',vs:'assets/ip_founder_videos/v34.mp4'},
+        {t:'12',s:'',img:'assets/ip_founder_videos/v49.jpg',vs:'assets/ip_founder_videos/v49.mp4'}
       ],
       link:null
     },
